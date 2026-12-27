@@ -1,14 +1,9 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from modelos import Curso
-
-CURSOS = [
-    {"id": 1, "nombre": "Aritmética", "orden": 1},
-    {"id": 2, "nombre": "Álgebra", "orden": 2},
-    {"id": 3, "nombre": "Geometría", "orden": 3},
-]
-
+from schemas import CursoEntrada
 
 class NoEncontradoError(Exception):
     pass
@@ -21,19 +16,20 @@ def listar_cursos(sesion: Session):
     return sesion.scalars(select(Curso)).all()
 
 
-def obtener_curso(curso_id: int):
-    for curso in CURSOS:
-        if curso["id"] == curso_id:
-            return curso
-    raise NoEncontradoError("No se encontró el curso")
+def obtener_curso(sesion: Session, curso_id: int):
+    curso = sesion.get(Curso, curso_id)
+    if curso is None:
+        raise NoEncontradoError("No encontró el curso")
+    return curso
 
 
-def crear_curso(datos: CursoEntrada):
-    nuevo = {"id": len(CURSOS) + 1, "nombre": datos.nombre, "orden": datos.orden}
-    
-    for c in CURSOS:
-        if c["nombre"] == nuevo["nombre"]:
-            raise DuplicadoError("Ya existe ese nombre")
-        
-    CURSOS.append(nuevo)
-    return nuevo
+
+def crear_curso(sesion: Session, datos: CursoEntrada):
+    curso = Curso(nombre=datos.nombre)
+    sesion.add(curso)
+    try:
+        sesion.commit()
+    except IntegrityError:
+        sesion.rollback()
+        raise DuplicadoError("Ya existe ese nombre")
+    return curso

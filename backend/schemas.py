@@ -11,5 +11,3 @@ class CursoSalida(BaseModel):
     
 class CursoEntrada(BaseModel):
     nombre: str
-    orden: int
-  
