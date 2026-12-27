@@ -1,0 +1,17 @@
+import os
+
+from dotenv import load_dotenv
+from sqlalchemy import URL, create_engine
+
+load_dotenv()
+
+url = URL.create(
+    drivername="postgresql+psycopg",
+    username="yachay",
+    password=os.environ["POSTGRES_PASSWORD"],
+    host="localhost",
+    port=5433,
+    database="yachay",
+)
+
+engine = create_engine(url, echo=True)
