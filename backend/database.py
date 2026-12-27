@@ -2,6 +2,8 @@ import os
 
 from dotenv import load_dotenv
 from sqlalchemy import URL, create_engine
+from sqlalchemy.orm import Session
+
 
 load_dotenv()
 
@@ -15,3 +17,7 @@ url = URL.create(
 )
 
 engine = create_engine(url, echo=True)
+
+def obtener_sesion():
+    with Session(engine) as sesion:
+        yield sesion

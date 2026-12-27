@@ -1,4 +1,7 @@
-from schemas import CursoEntrada
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from modelos import Curso
 
 CURSOS = [
     {"id": 1, "nombre": "Aritmética", "orden": 1},
@@ -14,11 +17,11 @@ class DuplicadoError(Exception):
     pass
 
 
-def listar_cursos():
-    return CURSOS
+def listar_cursos(sesion: Session):
+    return sesion.scalars(select(Curso)).all()
 
 
-def obterner_curso(curso_id: int):
+def obtener_curso(curso_id: int):
     for curso in CURSOS:
         if curso["id"] == curso_id:
             return curso
