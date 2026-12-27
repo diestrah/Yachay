@@ -1,0 +1,8 @@
+# Entorno virtual de python: pesa mucho. Se puede volver a crear
+.venv/
+
+# Contraseña y configuración local
+.env
+
+# Archivos que Python genera
+__pycache__/
