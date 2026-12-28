@@ -1,8 +1,16 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-import service
 from database import engine
+from modelos import Curso, UniversidadCurso
+
+
+consulta = (
+    select(Curso.nombre, UniversidadCurso.orden)
+    .join(UniversidadCurso)
+    .order_by(UniversidadCurso.orden)
+)
 
 with Session(engine) as sesion:
-    for curso in service.listar_cursos(sesion):
-        print(curso.id, curso.nombre)
+    for fila in sesion.execute(consulta):
+        print(fila.orden, fila.nombre)
