@@ -27,3 +27,11 @@ class TemaSalida(BaseModel):
     nombre: str
     orden: int
     
+
+class UniversidadSalida(BaseModel):
+    
+    
+    SSid: int
+    siglas: str
+    nombre: str
+    activa: bool

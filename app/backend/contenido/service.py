@@ -2,11 +2,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
-from modelos import Curso, Tema, UniversidadCurso
-from schemas import CursoEntrada, TemaEntrada
+from backend.contenido.modelos import Curso, Tema, UniversidadCurso
+from backend.contenido.schemas import CursoEntrada, TemaEntrada
 
 # Exceptions:
-
 class NoEncontradoError(Exception):
     pass
 
@@ -19,13 +18,11 @@ class DuplicadoError(Exception):
 def listar_cursos(sesion: Session):
     return sesion.scalars(select(Curso)).all()
 
-
 def obtener_curso(sesion: Session, curso_id: int):
     curso = sesion.get(Curso, curso_id)
     if curso is None:
         raise NoEncontradoError("No encontró el curso")
     return curso
-
 
 def crear_curso(sesion: Session, datos: CursoEntrada):
     curso = Curso(nombre=datos.nombre)
@@ -51,7 +48,6 @@ def listar_temas(sesion: Session, curso_id: int, universidad_id: int):
     )
     return sesion.scalars(consulta).all()
 
-
 def crear_tema(sesion: Session, datos: TemaEntrada):
     universidad_curso = sesion.get(UniversidadCurso, datos.universidad_curso_id)
     if universidad_curso is None:
@@ -69,3 +65,4 @@ def crear_tema(sesion: Session, datos: TemaEntrada):
         sesion.rollback()
         raise DuplicadoError("Ese tema ya existe en el curso")
     return tema
+

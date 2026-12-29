@@ -1,9 +1,9 @@
 from fastapi import FastAPI, HTTPException, Depends
-from schemas import CursoSalida, CursoEntrada, TemaEntrada, TemaSalida
+from backend.contenido.schemas import CursoSalida, CursoEntrada, TemaEntrada, TemaSalida
 from sqlalchemy.orm import Session
 from database import obtener_sesion
 
-import service
+import backend.contenido.service as service
 
 app = FastAPI()
 

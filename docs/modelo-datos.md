@@ -165,7 +165,8 @@ Qué cursos evalúa cada universidad. Es la agregación del DER.
 | universidad_id | bigint | NN, FK → universidad | — |
 | curso_id | bigint | NN, FK → curso | — |
 | orden | int | NN | Orden de presentación en esa universidad. |
-| | | U (universidad_id, curso_id) | — |
+| | | U (universidad_id, c
+urso_id) | — |
 
 #### `tema`
 | Campo | Tipo | Restricciones | Descripción |
