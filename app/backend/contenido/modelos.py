@@ -2,12 +2,9 @@ from datetime import datetime
 
 from sqlalchemy import BigInteger, Integer, SmallInteger, DateTime, Text, CHAR, Boolean, text
 from sqlalchemy import ForeignKey, func, Identity, UniqueConstraint, CheckConstraint
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
 
-
-class Base(DeclarativeBase):
-    pass
-
+from database import Base
 
 class Curso(Base):
     __tablename__ = "curso"

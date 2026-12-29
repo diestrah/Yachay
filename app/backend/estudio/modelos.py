@@ -1,0 +1,31 @@
+from datetime import datetime
+
+from sqlalchemy import BigInteger, Integer, DateTime, Boolean
+from sqlalchemy import ForeignKey, Identity, func 
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from database import Base
+
+class SesionEstudio(Base):
+    __tablename__ = "sesion_estudio"
+    
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("usuario.id"))
+    universidad_curso_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("universidad_curso.id"))
+    filtros: Mapped[dict] = mapped_column(JSONB)
+    iniciada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finalizada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+    
+
+class RespuestaEstudio(Base):
+    __tablename__ = "respuesta_estudio"
+    
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    sesion_estudio_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("sesion_estudio.id"))
+    usuario_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("usuario.id"))
+    pregunta_version_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("pregunta_version.id"))
+    alternativa_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("alternativa.id"))
+    correcta: Mapped[bool] = mapped_column(Boolean)
+    tiempo_seg: Mapped[int] = mapped_column(Integer, nullable=True)
+    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
