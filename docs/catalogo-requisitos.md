@@ -5,7 +5,7 @@ tags: qbank, requisitos
 
 # Catálogo de requisitos · QBank Preuniversitario
 
-> **Estado:** borrador v0.1 · **Fuente:** cuestionario de requisitos y sus respuestas (dic. 2026) · **Valida:** coordinación general / área académica `[PENDIENTE: confirmar persona]`
+> **Estado:** borrador v0.3 · **Fuente:** cuestionario de requisitos y sus respuestas (dic. 2026) · **Valida:** coordinación general / área académica `[PENDIENTE: confirmar persona]`
 
 [TOC]
 
@@ -50,15 +50,15 @@ tags: qbank, requisitos
 
 | ID | Requisito | Fase | Fuente | Criterio de aceptación |
 |---|---|---|---|---|
-| RF-10 | El administrador gestiona universidades, cursos y temas. | Piloto | C4 | Los cursos y temas de la UNMSM siguen el prospecto de admisión. Un tema pertenece a un curso. |
+| RF-10 | El administrador gestiona universidades, cursos, temas y áreas, con la cantidad de preguntas por curso de cada área. | Piloto | C4 | Los cursos, temas y áreas (A–E) de la UNMSM siguen el prospecto de admisión. Un curso puede estar en varias universidades; cada tema pertenece a un curso dentro de una universidad. |
 | RF-11 | El administrador importa preguntas desde la plantilla oficial (JSON/CSV). | Piloto | C6 | Las preguntas importadas quedan en estado *borrador*. |
 | RF-12 | La importación valida cada pregunta y reporta los errores por fila sin importar las filas inválidas. | Piloto | C6 | El reporte indica fila, campo y motivo (p. ej. "no tiene alternativa correcta"). |
 | RF-13 | Una pregunta se asocia a uno o varios temas. | Piloto | C5 | Al filtrar por cualquiera de sus temas, la pregunta aparece. |
 | RF-14 | Varias preguntas pueden compartir un mismo contexto (lectura, imagen o caso). | Piloto | C5 | En modo estudio y examen, el contexto se muestra junto a cada pregunta que lo usa. |
 | RF-15 | Enunciados, alternativas y explicaciones admiten fórmulas (LaTeX) e imágenes. | Piloto | C5, C8 | Las fórmulas se ven correctamente en celular y laptop. |
 | RF-16 | Cada pregunta tiene una explicación (contexto teórico y resolución) y un motivo de descarte por cada alternativa incorrecta. | Piloto | C8 | No se puede publicar una pregunta sin explicación ni descartes (RN-01). |
-| RF-17 | Cada pregunta tiene una dificultad: 1 (repaso), 2 (nivel admisión) o 3 (admisión difícil). | Piloto | C4 | `[PENDIENTE: definir o eliminar el nivel 4]` |
-| RF-18 | Al editar una pregunta publicada se crea una nueva versión. | Piloto | C6, C10 | La versión anterior se conserva con autor y fecha (RN-03). |
+| RF-17 | Cada pregunta tiene una dificultad: 1 (repaso, no viene en admisión), 2 (nivel admisión), 3 (admisión difícil) o 4 (extra, no viene en admisión). | Piloto | C4 | Solo se aceptan valores del 1 al 4. `[PENDIENTE: P-04]` |
+| RF-18 | Al editar una pregunta publicada u observada se crea una nueva versión, que debe aprobarse antes de mostrarse. | Piloto | C6, C10 | La versión anterior se conserva con autor y fecha (RN-03) y sigue visible para los estudiantes hasta que se apruebe la nueva. |
 | RF-19 | El administrador archiva una pregunta; deja de mostrarse a los estudiantes. | Piloto | C6 | La pregunta archivada sigue visible en el historial de intentos (RN-02). |
 | RF-96 | Una pregunta puede marcarse como exclusiva de una universidad. | v1.1 | C4 | — |
 | RF-97 | Videos de teoría y de resolución asociados a temas y preguntas. | Futuro | C5 | — |
@@ -68,10 +68,10 @@ tags: qbank, requisitos
 
 | ID | Requisito | Fase | Fuente | Criterio de aceptación |
 |---|---|---|---|---|
-| RF-20 | El revisor ve las preguntas en estado *en revisión* y las aprueba (pasa a *publicada*) o las rechaza con un comentario (vuelve a *borrador*). | Piloto | C6 | Toda aprobación o rechazo queda registrada con revisor, fecha y comentario. |
+| RF-20 | El revisor ve las versiones *en revisión* y las aprueba o las rechaza con un comentario. Al aprobar, esa versión pasa a ser la que ven los estudiantes; si la pregunta era *borrador*, pasa a *publicada*. Al rechazar, el estado de la pregunta no cambia y se corrige creando otra versión. | Piloto | C6 | Toda aprobación o rechazo queda registrada con revisor, fecha y comentario. |
 | RF-21 | El estudiante reporta una pregunta indicando el tipo (error en la clave, error en el enunciado, ambigüedad, explicación incompleta, mejora) y una descripción. | Piloto | C10 | El reporte se guarda aunque la misma pregunta ya tenga otros reportes (RN-06). |
 | RF-22 | El revisor o administrador lista los reportes, los asigna, cambia su estado y registra la resolución. | Piloto | C10 | Estados: *abierto*, *en revisión*, *resuelto*, *descartado*. |
-| RF-23 | Al recibir un reporte, una pregunta publicada pasa a estado *observada* y sigue disponible. | Piloto | C10 | El estudiante puede seguir respondiéndola (RN-05). |
+| RF-23 | Al recibir un reporte, una pregunta publicada pasa a estado *observada* y sigue disponible. | Piloto | C10 | El estudiante puede seguir respondiéndola (RN-05). Vuelve a *publicada* cuando no quedan reportes abiertos ni en revisión. |
 | RF-24 | El administrador consulta el historial de cambios de una pregunta. | Piloto | C10 | Muestra persona, fecha, enunciado y alternativas antes y después. |
 | RF-25 | El estudiante recibe un aviso cuando su reporte se resuelve. | v1.1 | C10 | — |
 | RF-26 | Crear y editar preguntas desde un panel web, sin importar archivos. | v1.1 | C6 | — |
@@ -81,9 +81,9 @@ tags: qbank, requisitos
 
 | ID | Requisito | Fase | Fuente | Criterio de aceptación |
 |---|---|---|---|---|
-| RF-30 | El estudiante inicia una sesión de estudio eligiendo curso, uno o varios temas y, opcionalmente, dificultad. | Piloto | C7 | Si no hay preguntas publicadas para el filtro, se le informa. |
+| RF-30 | El estudiante inicia una sesión de estudio eligiendo un curso de su universidad, uno o varios temas y, opcionalmente, dificultad. | Piloto | C7 | Si no hay preguntas publicadas u observadas para el filtro, se le informa. |
 | RF-31 | El sistema muestra preguntas publicadas u observadas al azar, sin repetir dentro de la misma sesión. | Piloto | C7 | En una sesión, la misma pregunta no aparece dos veces. |
-| RF-32 | Al responder, el estudiante ve de inmediato si acertó, la alternativa correcta, la explicación y los motivos de descarte. | Piloto | C7, C8 | El intento queda guardado con la versión de la pregunta (RN-04). |
+| RF-32 | Al responder, el estudiante ve de inmediato si acertó, la alternativa correcta, la explicación y los motivos de descarte. | Piloto | C7, C8 | La respuesta queda guardada con la versión de la pregunta (RN-04). |
 | RF-33 | El estudiante puede tachar alternativas antes de responder. | Piloto | C4 | Tachar es solo visual y no cuenta como respuesta. |
 | RF-34 | Al terminar la sesión, el estudiante ve un resumen: preguntas respondidas y aciertos por tema. | Piloto | C9 | — |
 | RF-35 | Marcar preguntas como favoritas. | v1.1 | C9 | — |
@@ -95,8 +95,8 @@ tags: qbank, requisitos
 
 | ID | Requisito | Fase | Fuente | Criterio de aceptación |
 |---|---|---|---|---|
-| RF-40 | El administrador define un examen: nombre, duración y lista ordenada de preguntas. | Piloto | C7 | Solo se pueden incluir preguntas publicadas. |
-| RF-41 | El estudiante ve la lista de exámenes disponibles con su duración y número de preguntas. | Piloto | C7 | — |
+| RF-40 | El administrador define un examen: área, nombre, duración y lista ordenada de preguntas. | Piloto | C7 | Solo se pueden incluir preguntas publicadas u observadas (RN-14). |
+| RF-41 | El estudiante ve la lista de exámenes disponibles con su área, duración y número de preguntas. | Piloto | C7 | Ve los exámenes publicados por el administrador y los que él mismo generó (RF-51), nunca los generados por otro estudiante. |
 | RF-42 | El estudiante inicia un intento de examen; empieza una cuenta regresiva. | Piloto | C7 | El tiempo lo controla el servidor, no solo el navegador. |
 | RF-43 | Durante el examen puede avanzar, retroceder, omitir preguntas y cambiar respuestas. | Piloto | C7 | — |
 | RF-44 | Cada respuesta se guarda en el servidor en el momento en que se marca. | Piloto | C12 | Si se recarga la página, las respuestas marcadas siguen ahí (RN-07). |
@@ -106,6 +106,7 @@ tags: qbank, requisitos
 | RF-48 | Tras finalizar, el estudiante ve su puntaje, resultados por curso y, por pregunta, su respuesta, la correcta y la explicación. | Piloto | C7, C8 | — |
 | RF-49 | El estudiante puede repetir un examen sin límite; cada intento se guarda aparte. | Piloto | C7 | RN-09 |
 | RF-50 | Examen personalizado: el estudiante elige cursos, cantidad de preguntas y duración. | v1.1 | C7 | — |
+| RF-51 | El estudiante genera un examen aleatorio eligiendo solo el área. | Piloto | C7 | Por cada curso trae la cantidad de preguntas definida para esa área, elegidas al azar y sin repetir. Una vez generado, sus preguntas no cambian y puede repetirlo (RN-09). Si un curso no tiene preguntas suficientes, no se genera y se le informa. |
 
 ### 2.6 Progreso (módulo `progreso`)
 
@@ -193,7 +194,7 @@ tags: qbank, requisitos
 | RN-11 | Se piden solo los datos personales necesarios para la fase actual. Los datos de menores siguen la Ley 29733 y su reglamento (D.S. 016-2024-JUS). | RF-01, RF-08, RNF-10 |
 | RN-12 | Los cambios de tarifa se avisan con anticipación a los suscriptores. | RF-85 |
 | RN-13 | Una pregunta solo puede publicarse si tiene exactamente una alternativa correcta, explicación y motivo de descarte en cada alternativa incorrecta. | RF-12, RF-16 |
-| RN-14 | Un examen solo puede contener preguntas publicadas u observadas. | RF-40 |
+| RN-14 | Un examen solo puede contener preguntas publicadas u observadas. | RF-40, RF-51 |
 
 ---
 
@@ -216,9 +217,9 @@ tags: qbank, requisitos
 | # | Decisión | Requisitos afectados | Responsable | Antes de |
 |---|---|---|---|---|
 | P-01 | Plantilla de pregunta (campos y formato) | RF-11, RF-12 | Académica + Software | Semana 1 |
-| P-02 | Estructura del examen UNMSM: duración, preguntas por curso, áreas | RF-40, RF-47 | Académica | Semana 2 |
+| P-02 | Examen UNMSM: duración y cantidad de preguntas por curso en cada área (A–E), según el prospecto | RF-10, RF-40, RF-47, RF-51 | Académica | Semana 2 |
 | P-03 | Cálculo del puntaje: correctas, incorrectas, en blanco | RF-47 | Académica | Semana 2 |
-| P-04 | Nivel de dificultad 4: definirlo o eliminarlo | RF-17 | Académica | Semana 1 |
+| P-04 | Nivel de dificultad 4: precisar su criterio y en qué se diferencia del nivel 1 | RF-17 | Académica | Semana 1 |
 | P-05 | Al corregir una pregunta, ¿se recalculan puntajes pasados? | RF-18, RF-47 | Académica + Software | Semana 3 |
 | P-06 | ¿Las estadísticas combinan modo estudio y exámenes? | RF-60 | Académica + Software | Semana 3 |
 | P-07 | Caducidad del enlace de recuperación de contraseña | RF-03 | Software | Semana 2 |
@@ -233,3 +234,5 @@ tags: qbank, requisitos
 | Versión | Fecha | Cambio | Autor |
 |---|---|---|---|
 | 0.1 | 13/12/2026 | Borrador inicial a partir del cuestionario | `[nombre]` |
+| 0.2 | 24/12/2026 | Dificultad con 4 niveles (RF-17, P-04); la revisión se hace por versión y las observadas siguen disponibles (RF-18, RF-20, RF-23) | `[nombre]` |
+| 0.3 | 24/12/2026 | Cursos compartidos entre universidades y áreas (RF-10, RF-30); examen por área (RF-40, RF-41); examen aleatorio (RF-51) | `[nombre]` |

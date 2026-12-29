@@ -5,7 +5,7 @@ tags: qbank, base-de-datos
 
 # Modelo de datos · QBank Preuniversitario
 
-> **Estado:** borrador v0.1 · **Motor:** PostgreSQL 16 · **Responsable:** Dev A · **Relacionado:** catálogo de requisitos, contrato de API
+> **Estado:** borrador v0.5 · **Motor:** PostgreSQL 16 · **Responsable:** Dev A · **Relacionado:** catálogo de requisitos, contrato de API
 
 [TOC]
 
@@ -30,17 +30,21 @@ Estas decisiones son caras de cambiar. Cada una debe tener su ADR.
 
 | # | Decisión | Por qué | Requisitos |
 |---|---|---|---|
-| D-01 | **Las preguntas se versionan.** El contenido (enunciado, explicación, alternativas) vive en `pregunta_version`; `pregunta` guarda la identidad, la clasificación y el estado. | Historial de cambios y auditoría. | RN-03, RF-18, RF-24 |
+| D-01 | **Las preguntas se versionan.** El contenido (enunciado, explicación, alternativas) vive en `pregunta_version`; `pregunta` guarda la identidad, la clasificación y el estado de publicación. | Historial de cambios y auditoría. | RN-03, RF-18, RF-24 |
 | D-02 | **Los intentos apuntan a la versión**, no a la pregunta. | El historial del estudiante muestra exactamente lo que vio. | RN-04 |
 | D-03 | **Las alternativas pertenecen a una versión.** Al crear una versión nueva se copian sus alternativas. | Corregir una alternativa no altera intentos pasados. | RN-03, RN-04 |
-| D-04 | **La clasificación no se versiona.** Temas, dificultad y estado están en `pregunta`. | Reclasificar no cambia lo que el estudiante vio. | RF-13, RF-17 |
-| D-05 | **Una pregunta pertenece a un curso y a uno o varios temas** de ese curso. | Filtros por curso simples; temas flexibles. | RF-13 |
+| D-04 | **La clasificación no se versiona.** Temas y dificultad están en `pregunta`. | Reclasificar no cambia lo que el estudiante vio. | RF-13, RF-17 |
+| D-05 | **Una pregunta pertenece a un curso general y a uno o varios temas** de ese curso. Sus temas indican en qué universidades aplica. | Filtros por curso simples; una pregunta puede servir a varias universidades. | RF-13, RF-96 |
 | D-06 | **El contexto (lectura, imagen, caso) es una entidad aparte**, opcional en la pregunta. En el piloto no se versiona; sus cambios se registran en el log de auditoría. | Varias preguntas comparten una lectura. | RF-14 |
 | D-07 | **Las fórmulas se guardan como LaTeX dentro del texto**, delimitadas con `$...$` (en línea) y `$$...$$` (en bloque). | Un solo campo de texto; KaTeX las muestra en el frontend. | RF-15 |
 | D-08 | **Las imágenes se guardan como archivos** fuera de la base de datos; en la BD solo va su URL o ruta. | La BD no crece con binarios. En local: carpeta servida por el backend. | RF-15 |
 | D-09 | **El tiempo del examen lo controla el servidor** con `fin_programado` en el intento. | El dispositivo del estudiante no puede alterar el tiempo. | RNF-04, RN-08 |
 | D-10 | **Las respuestas del examen se crean al iniciar el intento** (una fila por pregunta, sin alternativa) y se actualizan al responder. | El autoguardado es un `UPDATE` simple y el orden queda fijo. | RF-44, RF-45 |
-| D-11 | **Universidad en la raíz de la jerarquía** aunque el piloto solo tenga UNMSM. | Escalar a otras universidades sin cambiar el esquema. | RNF-12 |
+| D-11 | **Los cursos son generales y se asocian a las universidades (N:M)** mediante `universidad_curso`. Los temas pertenecen a ese par, no al curso solo. El piloto solo tiene UNMSM. | Un curso existe en varias universidades, pero cada una evalúa temas distintos. | RF-10, RNF-12 |
+| D-12 | **El estado de publicación y el de revisión van separados.** `pregunta.estado` dice si los estudiantes la ven; `pregunta_version.estado` dice en qué punto de la revisión está cada versión. | Una pregunta observada sigue disponible con su versión actual mientras se revisa la corregida. | RN-01, RN-05, RF-18, RF-20, RF-23 |
+| D-13 | **Cada examen es de un área**, y `area_curso` guarda cuántas preguntas de cada curso lleva esa área. | En la UNMSM hay áreas A–E y el prospecto da el total de preguntas por curso, que cambia según el área. | RF-40 |
+| D-14 | **Un examen aleatorio se guarda como un examen más** (`tipo = generado`), con sus preguntas fijas en `examen_pregunta`. | Se puede repetir el mismo examen y comparar intentos. | RF-49 |
+| D-15 | **Autenticación propia**: la contraseña (como hash) y la recuperación de acceso se guardan en nuestra base de datos. | Decisión del equipo. | RF-03, RNF-06 |
 
 ## 3. Diagrama entidad-relación
 
@@ -48,8 +52,14 @@ Estas decisiones son caras de cambiar. Cada una debe tener su ADR.
 erDiagram
     USUARIO ||--o{ USUARIO_ROL : tiene
     ROL ||--o{ USUARIO_ROL : asignado
-    UNIVERSIDAD ||--o{ CURSO : tiene
-    CURSO ||--o{ TEMA : tiene
+    UNIVERSIDAD ||--o{ UNIVERSIDAD_CURSO : ofrece
+    CURSO ||--o{ UNIVERSIDAD_CURSO : ofrecido
+    UNIVERSIDAD_CURSO ||--o{ TEMA : conforma
+    UNIVERSIDAD ||--o{ AREA : tiene
+    AREA ||--o{ AREA_CURSO : distribuye
+    UNIVERSIDAD_CURSO ||--o{ AREA_CURSO : incluye
+    AREA ||--o{ EXAMEN : tiene
+    USUARIO |o--o{ EXAMEN : genera
     CURSO ||--o{ PREGUNTA : agrupa
     PREGUNTA ||--|{ PREGUNTA_TEMA : clasifica
     TEMA ||--o{ PREGUNTA_TEMA : clasifica
@@ -58,8 +68,8 @@ erDiagram
     PREGUNTA_VERSION ||--|{ ALTERNATIVA : tiene
     PREGUNTA_VERSION ||--o{ REVISION : recibe
     USUARIO ||--o{ SESION_ESTUDIO : inicia
-    SESION_ESTUDIO ||--o{ INTENTO : contiene
-    PREGUNTA_VERSION ||--o{ INTENTO : responde
+    SESION_ESTUDIO ||--o{ RESPUESTA_ESTUDIO : contiene
+    PREGUNTA_VERSION ||--o{ RESPUESTA_ESTUDIO : responde
     EXAMEN ||--|{ EXAMEN_PREGUNTA : contiene
     PREGUNTA ||--o{ EXAMEN_PREGUNTA : incluida
     USUARIO ||--o{ INTENTO_EXAMEN : rinde
@@ -76,9 +86,9 @@ erDiagram
 | Módulo | Tablas |
 |---|---|
 | `usuarios` | usuario, rol, usuario_rol, token_recuperacion |
-| `contenido` | universidad, curso, tema, contexto, pregunta, pregunta_version, alternativa, pregunta_tema |
+| `contenido` | universidad, curso, universidad_curso, tema, area, area_curso, contexto, pregunta, pregunta_version, alternativa, pregunta_tema |
 | `calidad` | revision, reporte, auditoria |
-| `estudio` | sesion_estudio, intento |
+| `estudio` | sesion_estudio, respuesta_estudio |
 | `examenes` | examen, examen_pregunta, intento_examen, respuesta_examen |
 | `progreso` | (ninguna; consulta a `estudio` y `examenes`) |
 
@@ -126,7 +136,7 @@ erDiagram
 | expira_en | timestamptz | NN | RF-03 |
 | usado_en | timestamptz | — | Nulo hasta que se usa. Un solo uso. |
 
-> Si usan un proveedor de autenticación externo (p. ej. Supabase Auth), esta tabla y `password_hash` no son necesarias. Decidirlo en el ADR de autenticación.
+> La autenticación es propia (D-15), así que esta tabla y `password_hash` son necesarias.
 
 ### 4.2 Módulo `contenido`
 
@@ -139,24 +149,58 @@ erDiagram
 | activa | boolean | NN, default `true` | — |
 
 #### `curso`
+Catálogo general de cursos, sin repetir por universidad (D-11).
+
 | Campo | Tipo | Restricciones | Descripción |
 |---|---|---|---|
 | id | bigint | PK | — |
+| nombre | text | NN, U | Álgebra, Física, Razonamiento Verbal... |
+
+#### `universidad_curso`
+Qué cursos evalúa cada universidad. Es la agregación del DER.
+
+| Campo | Tipo | Restricciones | Descripción |
+|---|---|---|---|
+| id | bigint | PK | Lo usan `tema`, `area_curso` y `sesion_estudio`. |
 | universidad_id | bigint | NN, FK → universidad | — |
-| nombre | text | NN | Álgebra, Física, Razonamiento Verbal... |
-| orden | int | NN | Orden de presentación. |
-| | | U (universidad_id, nombre) | — |
+| curso_id | bigint | NN, FK → curso | — |
+| orden | int | NN | Orden de presentación en esa universidad. |
+| | | U (universidad_id, c
+urso_id) | — |
 
 #### `tema`
 | Campo | Tipo | Restricciones | Descripción |
 |---|---|---|---|
 | id | bigint | PK | — |
-| curso_id | bigint | NN, FK → curso | — |
-| nombre | text | NN | Según el prospecto de admisión. |
+| universidad_curso_id | bigint | NN, FK → universidad_curso | D-11 |
+| nombre | text | NN | Según el prospecto de admisión de esa universidad. |
 | orden | int | NN | — |
-| | | U (curso_id, nombre) | — |
+| | | U (universidad_curso_id, nombre) | — |
 
 > Subtemas: fuera del piloto. Si se necesitan, se agrega `tema_padre_id` (FK a `tema`) sin romper nada.
+
+#### `area`
+| Campo | Tipo | Restricciones | Descripción |
+|---|---|---|---|
+| id | bigint | PK | — |
+| universidad_id | bigint | NN, FK → universidad | — |
+| codigo | text | NN | `A`, `B`, `C`, `D`, `E` en la UNMSM. |
+| nombre | text | NN | Nombre visible del área. |
+| duracion_min | int | NN, CHECK (> 0) | Duración estándar del examen del área. Se copia a los exámenes `generado`. `[PENDIENTE: P-02, valor]` |
+| | | U (universidad_id, codigo) | — |
+
+> Si una universidad no divide su examen por áreas, se crea una sola área general.
+
+#### `area_curso`
+Cuántas preguntas de cada curso lleva el examen de un área (D-13).
+
+| Campo | Tipo | Restricciones | Descripción |
+|---|---|---|---|
+| area_id | bigint | PK, FK → area | — |
+| universidad_curso_id | bigint | PK, FK → universidad_curso | Debe ser de la misma universidad que el área (validado en el servicio). |
+| cantidad | smallint | NN, CHECK (> 0) | Número de preguntas. `[PENDIENTE: P-02, valores por área]` |
+
+> Si un curso no entra en un área, no tiene fila.
 
 #### `contexto`
 | Campo | Tipo | Restricciones | Descripción |
@@ -173,31 +217,30 @@ erDiagram
 |---|---|---|---|
 | id | bigint | PK | — |
 | codigo | text | NN, U | Código legible para el área académica, p. ej. `ALG-00123`. Viene en la plantilla. |
-| curso_id | bigint | NN, FK → curso | D-05 |
+| curso_id | bigint | NN, FK → curso | Curso general (D-05). |
 | contexto_id | bigint | FK → contexto | Opcional (D-06). |
-| dificultad | smallint | NN, CHECK (1–3) | RF-17 `[PENDIENTE: nivel 4]` |
-| estado | text | NN, CHECK | `borrador`, `en_revision`, `publicada`, `observada`, `archivada` |
-| version_actual_id | bigint | FK → pregunta_version | La versión que ven hoy los estudiantes. |
+| dificultad | smallint | NN, CHECK (1–4) | RF-17. 1: repaso (no viene en admisión) · 2: nivel admisión · 3: admisión difícil · 4: extra (no viene en admisión). |
+| estado | text | NN, CHECK | Estado de publicación (D-12): `borrador`, `publicada`, `observada`, `archivada`. Los estudiantes ven `publicada` y `observada`. |
+| version_actual_id | bigint | FK → pregunta_version | La versión que ven hoy los estudiantes. Nulo hasta la primera aprobación; siempre apunta a una versión `aprobada` de la misma pregunta. |
 | fuente | text | — | Origen: propia, examen de admisión, etc. |
 | anio | smallint | — | Año del examen de origen, si aplica. |
 | autor_id | bigint | FK → usuario | Quien la creó o importó. |
 | creado_en / actualizado_en | timestamptz | NN | — |
 
-**Transiciones de estado permitidas**
+**Transiciones de estado de publicación permitidas** (`pregunta.estado`)
 
 ```mermaid
 stateDiagram-v2
     [*] --> borrador : importar / crear
-    borrador --> en_revision : enviar a revisión
-    en_revision --> borrador : rechazar (con comentario)
-    en_revision --> publicada : aprobar
+    borrador --> publicada : se aprueba su primera versión
     publicada --> observada : llega un reporte
-    observada --> publicada : reporte resuelto
-    observada --> en_revision : nueva versión corregida
+    observada --> publicada : no quedan reportes pendientes
     publicada --> archivada : archivar
     observada --> archivada : archivar
     borrador --> archivada : archivar
 ```
+
+> Un reporte está pendiente si su estado es `abierto` o `en_revision`. Las transiciones de la revisión están en `pregunta_version`.
 
 #### `pregunta_version`
 | Campo | Tipo | Restricciones | Descripción |
@@ -211,10 +254,32 @@ stateDiagram-v2
 | explicacion_imagen_url | text | — | Imagen resumen (v1.1). |
 | autor_id | bigint | NN, FK → usuario | Quien creó esta versión. |
 | motivo_cambio | text | — | Obligatorio desde la versión 2. |
-| creado_en | timestamptz | NN | Las versiones nunca se editan. |
+| estado | text | NN, CHECK, default `borrador` | Estado de revisión (D-12): `borrador`, `en_revision`, `aprobada`, `rechazada`. |
+| creado_en | timestamptz | NN | El contenido de una versión nunca se edita; solo cambia su `estado`. |
 | | | U (pregunta_id, numero) | — |
 
 > **Regla:** una versión aprobada es inmutable. Corregirla = crear una versión nueva (D-01).
+
+**Transiciones de estado de revisión permitidas** (`pregunta_version.estado`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> borrador : importar / crear versión
+    borrador --> en_revision : enviar a revisión
+    en_revision --> aprobada : aprobar
+    en_revision --> rechazada : rechazar (con comentario)
+```
+
+- **Al aprobar**, en una sola transacción: se registra la `revision`, la versión pasa a `aprobada` y `pregunta.version_actual_id` apunta a ella. Si la pregunta estaba en `borrador`, pasa a `publicada`.
+- **Al rechazar**, `version_actual_id` y el estado de la pregunta no cambian. Para corregirla se crea otra versión en `borrador`.
+
+**Corregir una pregunta observada**
+1. La pregunta sigue `observada` y los estudiantes siguen viendo su versión actual (RN-05).
+2. Se crea la versión nueva y se envía a revisión.
+3. Al aprobarla, los estudiantes pasan a ver la versión nueva.
+4. Se resuelven los reportes. Cuando no queda ninguno pendiente, la pregunta vuelve a `publicada`.
+
+> **Índice parcial sugerido:** una sola versión en preparación por pregunta: `UNIQUE (pregunta_id) WHERE estado IN ('borrador', 'en_revision')`.
 
 #### `alternativa`
 | Campo | Tipo | Restricciones | Descripción |
@@ -234,7 +299,7 @@ stateDiagram-v2
 | Campo | Tipo | Restricciones | Descripción |
 |---|---|---|---|
 | pregunta_id | bigint | PK, FK → pregunta | — |
-| tema_id | bigint | PK, FK → tema | El tema debe ser del mismo curso de la pregunta (validado en el servicio). |
+| tema_id | bigint | PK, FK → tema | El tema debe ser del mismo curso de la pregunta, en cualquier universidad (validado en el servicio). |
 
 ### 4.3 Módulo `calidad`
 
@@ -283,12 +348,12 @@ Log genérico de cambios para lo que no se versiona (contextos, estados, roles, 
 |---|---|---|---|
 | id | bigint | PK | — |
 | usuario_id | bigint | NN, FK → usuario | — |
-| curso_id | bigint | NN, FK → curso | — |
+| universidad_curso_id | bigint | NN, FK → universidad_curso | El curso en la universidad que prepara el estudiante. |
 | filtros | jsonb | NN | Temas y dificultad elegidos, p. ej. `{"temas":[3,4],"dificultad":2}` |
 | iniciada_en | timestamptz | NN | — |
 | finalizada_en | timestamptz | — | — |
 
-#### `intento`
+#### `respuesta_estudio`
 | Campo | Tipo | Restricciones | Descripción |
 |---|---|---|---|
 | id | bigint | PK | — |
@@ -306,13 +371,24 @@ Log genérico de cambios para lo que no se versiona (contextos, estados, roles, 
 | Campo | Tipo | Restricciones | Descripción |
 |---|---|---|---|
 | id | bigint | PK | — |
-| universidad_id | bigint | NN, FK → universidad | — |
+| area_id | bigint | NN, FK → area | Indica también la universidad (D-13). |
+| tipo | text | NN, CHECK | `predefinido` (lo arma el administrador) o `generado` (preguntas al azar, D-14). |
+| usuario_id | bigint | FK → usuario | Estudiante para quien se generó. Obligatorio si es `generado`; nulo si es `predefinido`. |
 | nombre | text | NN | "Simulacro UNMSM · Área A · N.º 1" |
 | descripcion | text | — | Instrucciones. |
-| area | text | — | `[PENDIENTE: áreas del examen UNMSM]` |
-| duracion_min | int | NN | `[PENDIENTE: P-02]` |
-| publicado | boolean | NN, default `false` | — |
+| duracion_min | int | NN, CHECK (> 0) | En un `generado` se copia de `area.duracion_min`; en un `predefinido` la fija el administrador. |
+| publicado | boolean | NN, default `false` | Solo para los `predefinido`. Un examen `generado` lo ve únicamente su estudiante. |
 | creado_en / actualizado_en | timestamptz | NN | — |
+
+**Cómo se genera un examen aleatorio**
+1. El estudiante elige un área.
+2. Por cada fila de `area_curso`, se eligen al azar `cantidad` preguntas `publicada` u `observada` de ese curso, sin repetir ninguna. Solo entran las que tienen algún tema de esa universidad.
+3. Se crean el `examen` y sus filas en `examen_pregunta`, en una sola transacción. La duración se copia del área. Desde ahí sus preguntas ya no cambian.
+4. Cada vez que lo rinde se crea un `intento_examen`. Para tener otras preguntas, se genera otro examen.
+
+> El reparto entre los temas de un curso es al azar, porque el prospecto solo fija el total por curso.
+> Si un curso no tiene preguntas suficientes, no se genera el examen y se informa al estudiante.
+> Fuera del piloto: el examen personalizado, donde el estudiante elige cursos, cantidad y duración (RF-50, v1.1).
 
 #### `examen_pregunta`
 | Campo | Tipo | Restricciones | Descripción |
@@ -353,8 +429,8 @@ Log genérico de cambios para lo que no se versiona (contextos, estados, roles, 
 |---|---|---|
 | pregunta | (curso_id, estado, dificultad) | Filtros del modo estudio |
 | pregunta_tema | (tema_id) | Buscar preguntas por tema |
-| intento | (usuario_id, creado_en) | Estadísticas e historial |
-| intento | (usuario_id, pregunta_version_id) | "Mis errores" (v1.1) |
+| respuesta_estudio | (usuario_id, creado_en) | Estadísticas e historial |
+| respuesta_estudio | (usuario_id, pregunta_version_id) | "Mis errores" (v1.1) |
 | intento_examen | (usuario_id, examen_id) | Lista de intentos del estudiante |
 | reporte | (estado, creado_en) | Bandeja de reportes |
 | auditoria | (entidad, entidad_id) | Historial de un registro |
@@ -401,7 +477,7 @@ Formato recomendado: **JSON** (las preguntas tienen estructura anidada: alternat
 ```
 
 **Validaciones de la importación (RF-12, RN-13)**
-- `codigo` único; curso y temas existen y los temas son del curso indicado.
+- `codigo` único; el curso y los temas existen, y los temas son de ese curso en la universidad del archivo.
 - Exactamente una alternativa correcta; letras sin repetir.
 - Explicación no vacía y `descarte` en cada alternativa incorrecta (si falta, se importa pero no podrá publicarse).
 - `contexto_ref` existe en el mismo archivo o ya en la base de datos.
@@ -414,3 +490,7 @@ Formato recomendado: **JSON** (las preguntas tienen estructura anidada: alternat
 | Versión | Fecha | Cambio | Autor |
 |---|---|---|---|
 | 0.1 | 13/12/2026 | Borrador inicial | `[nombre]` |
+| 0.2 | 24/12/2026 | Estado de revisión separado del de publicación (D-12); dificultad con 4 niveles | `[nombre]` |
+| 0.3 | 24/12/2026 | Cursos compartidos entre universidades (D-11); áreas y distribución por tema (D-13); exámenes aleatorios (D-14); autenticación propia (D-15) | `[nombre]` |
+| 0.4 | 24/12/2026 | La cantidad de preguntas por área se define por curso (`area_curso`), no por tema; `intento` pasa a llamarse `respuesta_estudio` | `[nombre]` |
+| 0.5 | 24/12/2026 | Duración estándar por área (`area.duracion_min`) para los exámenes aleatorios | `[nombre]` |

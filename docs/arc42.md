@@ -185,10 +185,10 @@ sequenceDiagram
     participant CO as contenido
     participant DB as PostgreSQL
     E->>FE: Elige una alternativa
-    FE->>BE: POST /sesiones-estudio/{id}/intentos
+    FE->>BE: POST /sesiones-estudio/{id}/respuestas
     BE->>CO: Obtener versión y alternativas
     CO->>DB: SELECT pregunta_version, alternativa
-    BE->>DB: INSERT intento (con pregunta_version_id)
+    BE->>DB: INSERT respuesta_estudio (con pregunta_version_id)
     BE-->>FE: correcta, clave, explicación, descartes
     FE-->>E: Muestra el feedback
 ```

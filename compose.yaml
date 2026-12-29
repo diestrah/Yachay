@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: yachay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD} # buena práctica
+      POSTGRES_DB: yachay
+    ports:
+      - "5433:5432"
+    volumes:
+      - datos_db:/var/lib/postgresql/data
+    
+  
+volumes:
+  datos_db:
