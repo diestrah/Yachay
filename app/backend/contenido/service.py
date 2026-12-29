@@ -2,8 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
-from backend.contenido.modelos import Curso, Tema, UniversidadCurso
-from backend.contenido.schemas import CursoEntrada, TemaEntrada
+from contenido.modelos import Curso, Tema, UniversidadCurso
+from contenido.schemas import CursoEntrada, TemaEntrada
 
 # Exceptions:
 class NoEncontradoError(Exception):
