@@ -5,7 +5,7 @@ from sqlalchemy import ForeignKey, CheckConstraint, Identity, func
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import JSONB
 
-from database import Base
+from core.database import Base
 
 class Revision(Base):
     __tablename__ = "revision"
@@ -36,18 +36,5 @@ class Reporte(Base):
     estado: Mapped[str] = mapped_column(Text)
     responsable_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("usuario.id"), nullable=True)
     resolucion: Mapped[str] = mapped_column(Text, nullable=True)
-    creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=True)
-    resuelto_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
-
-
-class Auditoria(Base):
-    __tablename__ = "auditoria"
-    
-    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
-    usuario_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("usuario.id"), nullable=True) 
-    entidad: Mapped[str] = mapped_column(Text)
-    entidad_id: Mapped[int] = mapped_column(BigInteger)
-    accion: Mapped[str] = mapped_column(Text) 
-    datos_antes: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-    datos_despues: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    resuelto_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)

@@ -1,11 +1,11 @@
 from datetime import datetime
 
 from sqlalchemy import BigInteger, Integer, DateTime, Boolean
-from sqlalchemy import ForeignKey, Identity, func 
+from sqlalchemy import ForeignKey, Identity, func, UniqueConstraint 
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from database import Base
+from core.database import Base
 
 class SesionEstudio(Base):
     __tablename__ = "sesion_estudio"
@@ -20,6 +20,7 @@ class SesionEstudio(Base):
 
 class RespuestaEstudio(Base):
     __tablename__ = "respuesta_estudio"
+    __table_args__ = (UniqueConstraint("sesion_estudio_id","pregunta_version_id", name="uq_respuesta_estudio_sesion_pregunta"),)
     
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     sesion_estudio_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("sesion_estudio.id"))

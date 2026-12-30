@@ -1,18 +1,16 @@
 from fastapi import FastAPI, HTTPException, Depends
 from contenido.schemas import CursoSalida, CursoEntrada, TemaEntrada, TemaSalida
 from sqlalchemy.orm import Session
-from database import obtener_sesion
+from core.database import obtener_sesion
 
 import contenido.service as service
 
 app = FastAPI()
 
 # Cursos
-
 @app.get("/cursos")
 def listar_cursos(sesion: Session = Depends(obtener_sesion)) -> list[CursoSalida]:
     return service.listar_cursos(sesion)
-
 
 @app.get("/cursos/{curso_id}")
 def obtener_curso(curso_id: int, sesion: Session = Depends(obtener_sesion)) -> CursoSalida:
@@ -20,7 +18,6 @@ def obtener_curso(curso_id: int, sesion: Session = Depends(obtener_sesion)) -> C
         return service.obtener_curso(sesion, curso_id)
     except service.NoEncontradoError as error:
         raise HTTPException(404, str(error))
-
 
 @app.post("/cursos", status_code=201)
 def crear_curso(datos: CursoEntrada, sesion: Session = Depends(obtener_sesion)) -> CursoSalida:
@@ -31,11 +28,9 @@ def crear_curso(datos: CursoEntrada, sesion: Session = Depends(obtener_sesion)) 
 
     
 # Tema
-
 @app.get("/cursos/{curso_id}/temas")
 def listar_temas(curso_id: int, universidad_id: int, sesion: Session = Depends(obtener_sesion)) -> list[TemaSalida]:
     return service.listar_temas(sesion, curso_id, universidad_id)
-
 
 @app.post("/temas", status_code=201)
 def crear_tema(datos: TemaEntrada, sesion: Session = Depends(obtener_sesion)) -> TemaSalida:

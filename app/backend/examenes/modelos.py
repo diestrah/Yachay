@@ -4,7 +4,7 @@ from sqlalchemy import BigInteger, Integer, DateTime, Text, Boolean, Numeric
 from sqlalchemy import Identity, ForeignKey, CheckConstraint, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from database import Base
+from core.database import Base
 
 class Examen(Base):
     __tablename__ = "examen"

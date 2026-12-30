@@ -4,7 +4,7 @@ from sqlalchemy import BigInteger, Integer, SmallInteger, DateTime, Text, CHAR, 
 from sqlalchemy import ForeignKey, func, Identity, UniqueConstraint, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from database import Base
+from core.database import Base
 
 class Curso(Base):
     __tablename__ = "curso"

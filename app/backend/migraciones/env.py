@@ -5,12 +5,13 @@ from sqlalchemy import pool
 
 from alembic import context
 
-from database import engine, Base
+from core.database import engine, Base
 import contenido.modelos
 import examenes.modelos
 import estudio.modelos
 import calidad.modelos
 import usuarios.modelos
+import core.modelos
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
