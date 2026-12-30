@@ -93,7 +93,8 @@ class Pregunta(Base):
     contexto_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("contexto.id"), nullable=True)
     dificultad: Mapped[int] = mapped_column(SmallInteger) 
     estado: Mapped[str] = mapped_column(Text) 
-    version_actual_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("pregunta_version.id"), nullable=True)
+    version_actual_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("pregunta_version.id", use_alter=True, 
+                                                                          name="fk_pregunta_version_actual"), nullable=True)
     fuente: Mapped[str] = mapped_column(Text, nullable=True)
     anio: Mapped[int] = mapped_column(SmallInteger, nullable=True)
     autor_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("usuario.id"))
