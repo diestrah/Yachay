@@ -2,18 +2,12 @@ from sqlalchemy import select, delete
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
+from core.errores import NoEncontradoError, DuplicadoError
 from contenido.modelos import Curso, Tema, Universidad, UniversidadCurso, Area, AreaCurso
 from contenido.schemas import CursoEntrada, TemaEntrada, TemaEditar
 from contenido.schemas import AreaEntrada, AreaEditar, AreaCursoEntrada
 from contenido.schemas import UniversidadCursoEntrada, UniversidadCursoEditar
 
-
-# Exceptions:
-class NoEncontradoError(Exception):
-    pass
-
-class DuplicadoError(Exception):
-    pass
 
 # Curso
 def listar_cursos(sesion: Session):

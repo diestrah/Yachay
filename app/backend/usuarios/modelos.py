@@ -2,7 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import BigInteger, Text, Boolean, DateTime, text, func
 from sqlalchemy import Identity, ForeignKey, CheckConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.database import Base
 
@@ -36,7 +36,10 @@ class UsuarioRol(Base):
     usuario_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("usuario.id"), primary_key=True)
     rol_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("rol.id"), primary_key=True)
     asignado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    
+
+    usuario: Mapped["Usuario"] = relationship()
+    rol: Mapped["Rol"] = relationship()
+
 
 class TokenRecuperacion(Base):
     __tablename__ = "token_recuperacion"
@@ -45,4 +48,6 @@ class TokenRecuperacion(Base):
     usuario_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("usuario.id"))
     token_hash: Mapped[str] = mapped_column(Text, unique=True)
     expira_en: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    usado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True) 
+    usado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    usuario: Mapped["Usuario"] = relationship()

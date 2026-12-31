@@ -5,6 +5,7 @@ from sqlalchemy import ForeignKey, func, Identity, UniqueConstraint, CheckConstr
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.database import Base
+from usuarios.modelos import Usuario
 
 class Curso(Base):
     __tablename__ = "curso"
@@ -35,6 +36,9 @@ class UniversidadCurso(Base):
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     curso: Mapped["Curso"] = relationship()
 
+    universidad: Mapped["Universidad"] = relationship()
+
+
 class Tema(Base):
     __tablename__ = "tema"
     __table_args__ = (UniqueConstraint("universidad_curso_id", "nombre"),)
@@ -44,8 +48,10 @@ class Tema(Base):
     nombre: Mapped[str] = mapped_column(Text)
     orden: Mapped[int]
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    
-    
+
+    universidad_curso: Mapped["UniversidadCurso"] = relationship()
+
+
 class Area(Base):
     __tablename__ = "area"
     __table_args__ = (UniqueConstraint("universidad_id", "codigo"),
@@ -57,17 +63,22 @@ class Area(Base):
     nombre: Mapped[str] = mapped_column(Text)
     duracion_min: Mapped[int] = mapped_column(Integer,) 
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    
-    
+
+    universidad: Mapped["Universidad"] = relationship()
+
+
 class AreaCurso(Base):
     __tablename__ = "area_curso"
     __table_args__= (CheckConstraint("cantidad > 0", name="ck_area_curso_cant"),)
     
     area_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("area.id"), primary_key=True)
     universidad_curso_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("universidad_curso.id"), primary_key=True)
-    cantidad: Mapped[int] = mapped_column(SmallInteger) 
-    
-    
+    cantidad: Mapped[int] = mapped_column(SmallInteger)
+
+    area: Mapped["Area"] = relationship()
+    universidad_curso: Mapped["UniversidadCurso"] = relationship()
+
+
 class Contexto(Base):
     __tablename__ = "contexto"
     __table_args__= (CheckConstraint("tipo IN ('lectura', 'imagen', 'caso')", name="ck_contexto_tipo"),)
@@ -100,7 +111,15 @@ class Pregunta(Base):
     autor_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("usuario.id"))
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     actualizado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now() , onupdate=func.now())
-    
+
+    curso: Mapped["Curso"] = relationship()
+    contexto: Mapped["Contexto | None"] = relationship()
+    autor: Mapped["Usuario"] = relationship()
+    # Hay dos FK entre pregunta y pregunta_version: foreign_keys dice cuál usar.
+    # viewonly: solo para leer. Para cambiarla se asigna version_actual_id.
+    version_actual: Mapped["PreguntaVersion | None"] = relationship(foreign_keys=[version_actual_id], viewonly=True)
+    temas: Mapped[list["Tema"]] = relationship(secondary="pregunta_tema", viewonly=True, order_by="Tema.id")
+
 
 class PreguntaVersion(Base):
     __tablename__ = "pregunta_version"
@@ -119,7 +138,11 @@ class PreguntaVersion(Base):
     motivo_cambio: Mapped[str] = mapped_column(Text, nullable=True)
     estado: Mapped[str] = mapped_column(Text, server_default="borrador") 
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    
+
+    pregunta: Mapped["Pregunta"] = relationship(foreign_keys=[pregunta_id])
+    autor: Mapped["Usuario"] = relationship()
+    alternativas: Mapped[list["Alternativa"]] = relationship(back_populates="pregunta_version", order_by="Alternativa.letra")
+
 
 class Alternativa(Base):
     __tablename__ = "alternativa"
@@ -132,11 +155,16 @@ class Alternativa(Base):
     texto: Mapped[str] = mapped_column(Text, nullable=True)
     imagen_url: Mapped[str] = mapped_column(Text, nullable=True)
     es_correcta: Mapped[bool] = mapped_column(Boolean)
-    motivo_descarte: Mapped[str] = mapped_column(Text, nullable=True) 
-    
-    
+    motivo_descarte: Mapped[str] = mapped_column(Text, nullable=True)
+
+    pregunta_version: Mapped["PreguntaVersion"] = relationship(back_populates="alternativas")
+
+
 class PreguntaTema(Base):
     __tablename__ = "pregunta_tema"
     
     pregunta_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("pregunta.id") ,primary_key=True)
     tema_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tema.id"), primary_key=True)
+
+    pregunta: Mapped["Pregunta"] = relationship()
+    tema: Mapped["Tema"] = relationship()

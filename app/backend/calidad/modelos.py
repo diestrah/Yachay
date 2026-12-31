@@ -2,10 +2,12 @@ from datetime import datetime
 
 from sqlalchemy import BigInteger, Text, DateTime
 from sqlalchemy import ForeignKey, CheckConstraint, Identity, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import JSONB
 
 from core.database import Base
+from contenido.modelos import Pregunta, PreguntaVersion
+from usuarios.modelos import Usuario
 
 class Revision(Base):
     __tablename__ = "revision"
@@ -18,7 +20,10 @@ class Revision(Base):
     decision: Mapped[str] = mapped_column(Text) 
     comentario: Mapped[str] = mapped_column(Text, nullable=True)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    
+
+    pregunta_version: Mapped["PreguntaVersion"] = relationship()
+    revisor: Mapped["Usuario"] = relationship()
+
 
 class Reporte(Base):
     __tablename__ = "reporte"
@@ -38,3 +43,9 @@ class Reporte(Base):
     resolucion: Mapped[str] = mapped_column(Text, nullable=True)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     resuelto_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    pregunta: Mapped["Pregunta"] = relationship()
+    pregunta_version: Mapped["PreguntaVersion"] = relationship()
+    # Dos FK a usuario: foreign_keys dice cuál usa cada relación.
+    usuario: Mapped["Usuario"] = relationship(foreign_keys=[usuario_id])
+    responsable: Mapped["Usuario | None"] = relationship(foreign_keys=[responsable_id])

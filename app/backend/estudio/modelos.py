@@ -3,9 +3,11 @@ from datetime import datetime
 from sqlalchemy import BigInteger, Integer, DateTime, Boolean
 from sqlalchemy import ForeignKey, Identity, func, UniqueConstraint 
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.database import Base
+from contenido.modelos import Alternativa, PreguntaVersion, UniversidadCurso
+from usuarios.modelos import Usuario
 
 class SesionEstudio(Base):
     __tablename__ = "sesion_estudio"
@@ -16,7 +18,10 @@ class SesionEstudio(Base):
     filtros: Mapped[dict] = mapped_column(JSONB)
     iniciada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finalizada_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=True)
-    
+
+    usuario: Mapped["Usuario"] = relationship()
+    universidad_curso: Mapped["UniversidadCurso"] = relationship()
+
 
 class RespuestaEstudio(Base):
     __tablename__ = "respuesta_estudio"
@@ -30,3 +35,8 @@ class RespuestaEstudio(Base):
     correcta: Mapped[bool] = mapped_column(Boolean)
     tiempo_seg: Mapped[int] = mapped_column(Integer, nullable=True)
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    sesion_estudio: Mapped["SesionEstudio"] = relationship()
+    usuario: Mapped["Usuario"] = relationship()
+    pregunta_version: Mapped["PreguntaVersion"] = relationship()
+    alternativa: Mapped["Alternativa"] = relationship()

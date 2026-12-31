@@ -99,21 +99,3 @@ class AreaCursoSalida(BaseModel):
     area_id: int
     universidad_curso_id: int
     cantidad: int
-    
-"""
-# ContextoEntrada
-class ContextoEntrada(BaseModel):
-    tipo: str 
-    titulo: str | None = None
-    contenido: str | None = None    
-    imagen_url: str | None = None   
-    
-class ContextoSalida(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    
-    id: int
-    tipo: str
-    titulo: str
-    contenido: str
-    imagen_url: str    
-"""
