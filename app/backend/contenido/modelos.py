@@ -2,7 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import BigInteger, Integer, SmallInteger, DateTime, Text, CHAR, Boolean, text
 from sqlalchemy import ForeignKey, func, Identity, UniqueConstraint, CheckConstraint
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.database import Base
 
@@ -33,7 +33,7 @@ class UniversidadCurso(Base):
     curso_id: Mapped[int] = mapped_column(ForeignKey("curso.id"))
     orden: Mapped[int]
     creado_en: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-
+    curso: Mapped["Curso"] = relationship()
 
 class Tema(Base):
     __tablename__ = "tema"
